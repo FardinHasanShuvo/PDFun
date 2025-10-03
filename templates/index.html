@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PDF Editor Pro - Web Edition</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-left">
+                <h1><i class="fas fa-file-pdf"></i> PDF Editor Pro</h1>
+                <span class="version">Web Edition v1.0</span>
+            </div>
+            <div class="header-right">
+                <button id="theme-toggle" class="btn btn-icon" title="Toggle Theme">
+                    <i class="fas fa-moon"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="app-main">
+            <!-- Sidebar -->
+            <aside class="sidebar">
+                <div class="sidebar-section">
+                    <h3><i class="fas fa-upload"></i> File Operations</h3>
+                    <div class="file-upload-area" id="file-upload-area">
+                        <div class="upload-content">
+                            <i class="fas fa-cloud-upload-alt"></i>
+                            <p>Drag & drop PDF files here</p>
+                            <p>or</p>
+                            <button class="btn btn-primary" id="select-file-btn">
+                                <i class="fas fa-folder-open"></i> Select Files
+                            </button>
+                            <input type="file" id="file-input" accept=".pdf" multiple style="display: none;">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="sidebar-section">
+                    <h3><i class="fas fa-list"></i> Documents</h3>
+                    <div id="document-list" class="document-list">
+                        <p class="no-documents">No documents loaded</p>
+                    </div>
+                </div>
+
+                <div class="sidebar-section">
+                    <h3><i class="fas fa-tools"></i> Tools</h3>
+                    <div class="tool-buttons">
+                        <button class="btn btn-tool" id="highlight-tool" title="Highlight Text">
+                            <i class="fas fa-highlighter"></i>
+                        </button>
+                        <button class="btn btn-tool" id="text-tool" title="Add Text">
+                            <i class="fas fa-font"></i>
+                        </button>
+                        <button class="btn btn-tool" id="rectangle-tool" title="Add Rectangle">
+                            <i class="fas fa-square"></i>
+                        </button>
+                        <button class="btn btn-tool" id="select-tool" title="Select Text">
+                            <i class="fas fa-mouse-pointer"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="sidebar-section">
+                    <h3><i class="fas fa-cog"></i> Settings</h3>
+                    <div class="settings-controls">
+                        <label for="zoom-slider">Zoom: <span id="zoom-value">100%</span></label>
+                        <input type="range" id="zoom-slider" min="50" max="200" value="100" step="10">
+                        
+                        <label for="annotation-color">Annotation Color:</label>
+                        <input type="color" id="annotation-color" value="#ffff00">
+                        
+                        <label for="annotation-opacity">Opacity:</label>
+                        <input type="range" id="annotation-opacity" min="0.1" max="1.0" step="0.1" value="0.7">
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Content Area -->
+            <div class="content-area">
+                <!-- Toolbar -->
+                <div class="toolbar">
+                    <div class="toolbar-group">
+                        <button id="prev-page" class="btn btn-icon" title="Previous Page">
+                            <i class="fas fa-chevron-left"></i>
+                        </button>
+                        <div class="page-info">
+                            <input type="number" id="current-page" value="1" min="1">
+                            <span>of <span id="total-pages">0</span></span>
+                        </div>
+                        <button id="next-page" class="btn btn-icon" title="Next Page">
+                            <i class="fas fa-chevron-right"></i>
+                        </button>
+                    </div>
+                    
+                    <div class="toolbar-group">
+                        <button id="zoom-out" class="btn btn-icon" title="Zoom Out">
+                            <i class="fas fa-search-minus"></i>
+                        </button>
+                        <input type="range" id="zoom-slider" min="0.5" max="3.0" step="0.1" value="1.0" title="Zoom Level">
+                        <span id="zoom-value">100%</span>
+                        <button id="zoom-in" class="btn btn-icon" title="Zoom In">
+                            <i class="fas fa-search-plus"></i>
+                        </button>
+                        <button id="fit-width" class="btn btn-secondary" title="Fit Width">
+                            <i class="fas fa-arrows-alt-h"></i>
+                            Fit Width
+                        </button>
+                    </div>
+                    
+                    <div class="toolbar-group">
+                        <button id="save-pdf" class="btn btn-success" title="Save PDF">
+                            <i class="fas fa-save"></i>
+                            Save
+                        </button>
+                        <button id="download-pdf" class="btn btn-primary" title="Download PDF">
+                            <i class="fas fa-download"></i>
+                            Download
+                        </button>
+                        <button id="theme-toggle" class="btn btn-secondary" title="Toggle Theme">
+                            <i class="fas fa-moon"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- PDF Viewer -->
+                <div class="pdf-viewer-container">
+                    <div id="pdf-viewer" class="pdf-viewer">
+                        <div class="welcome-screen">
+                            <div class="welcome-content">
+                                <i class="fas fa-file-pdf welcome-icon"></i>
+                                <h2>Welcome to PDF Editor Pro</h2>
+                                <p>Upload a PDF file to get started with editing</p>
+                                <ul class="feature-list">
+                                    <li><i class="fas fa-check"></i> View and navigate PDF documents</li>
+                                    <li><i class="fas fa-check"></i> Add highlights and annotations</li>
+                                    <li><i class="fas fa-check"></i> Extract and edit text</li>
+                                    <li><i class="fas fa-check"></i> Save and download modified PDFs</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Status Bar -->
+        <footer class="status-bar">
+            <div class="status-left">
+                <span id="status-message">No document loaded</span>
+            </div>
+            <div class="status-right">
+                <span id="document-info">PDF Editor Pro - Web Edition v1.0</span>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loading-overlay" class="loading-overlay" style="display: none;">
+        <div class="loading-content">
+            <div class="spinner"></div>
+            <p>Processing PDF...</p>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <div id="text-edit-modal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Edit Text</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <textarea id="text-edit-content" rows="10" cols="50"></textarea>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="text-edit-cancel">Cancel</button>
+                <button class="btn btn-primary" id="text-edit-save">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
